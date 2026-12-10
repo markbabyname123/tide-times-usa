@@ -38,6 +38,8 @@ class Site:
         ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={escape(ADSENSE)}" crossorigin="anonymous"></script>' if ADSENSE else "")
         html = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{escape(title)}</title><meta name="description" content="{escape(desc)}"><link rel="canonical" href="{SITE_URL}{path}">'
+                f'<meta property="og:type" content="website"><meta property="og:site_name" content="{escape(SITE_NAME)}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}"><meta property="og:url" content="{SITE_URL}{path}">'
+                f'<script>/*domain-move*/if(/\\.pages\\.dev$/.test(location.hostname))location.replace("{SITE_URL}"+location.pathname+location.search+location.hash)</script>'
                 f'<link rel="stylesheet" href="/style.css">{ads}{extra_head}</head><body><header><div class="in"><a href="/">{escape(SITE_NAME)}</a>{self.nav}</div></header>'
                 f'<main>{body}</main><footer><div class="in">{self.footer}</div></footer></body></html>')
         d = OUT / path.strip("/")

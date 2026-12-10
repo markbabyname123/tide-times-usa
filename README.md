@@ -1,6 +1,6 @@
 # Tide Times USA
 
-Live: https://tide-times-usa.pages.dev
+Live: https://tidetimesusa.com
 
 Owned by Daniel Vahab. Free, no registration, no paid APIs.
 

@@ -16,7 +16,7 @@ permissions:
 concurrency: { group: refresh, cancel-in-progress: false }
 env:
   SITE_NAME: "Tide Times USA"
-  SITE_URL: "https://tide-times-usa.pages.dev"
+  SITE_URL: "https://tidetimesusa.com"
   GH_TOKEN: ${{ github.token }}
 
 jobs:
