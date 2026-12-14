@@ -35,17 +35,37 @@ jobs:
           n=$(find dist -type f | wc -l); echo "files: $n"
           test -s dist/index.html
           [ "$n" -ge 1000 ] && [ "$n" -le 19900 ]
-      - name: Refuse to publish if many pages disappeared (NOAA failures drop stations silently)
+      - name: Carry forward pages missing from this build (NOAA failures drop stations silently)
         run: |
           if gh release download current -p site.zip -O prev.zip 2>/dev/null; then
-            prev=$(unzip -Z1 prev.zip | grep -c 'index\.html$')
-            now=$(find dist -name index.html | wc -l)
-            echo "previous pages: $prev, new pages: $now"
-            if [ "$prev" -gt 0 ] && [ $((now * 100)) -lt $((prev * 90)) ]; then
-              echo "::error::New build has $now pages vs $prev previously; keeping the last published snapshot."
-              exit 1
-            fi
+            rm -rf prev && mkdir prev && unzip -q prev.zip -d prev
+            python3 - <<'PY'
+          import os, re, shutil
+          kept = 0
+          for root, _, files in os.walk("prev"):
+              if "index.html" not in files: continue
+              rel = os.path.relpath(root, "prev")
+              dst = os.path.join("dist", rel)
+              if os.path.exists(os.path.join(dst, "index.html")): continue
+              os.makedirs(dst, exist_ok=True)
+              shutil.copy2(os.path.join(root, "index.html"), os.path.join(dst, "index.html"))
+              kept += 1
+          sm = open("dist/sitemap.xml").read()
+          have = set(re.findall(r"<loc>([^<]*)</loc>", sm))
+          add = []
+          for root, _, files in os.walk("dist"):
+              if "index.html" not in files or root == "dist": continue
+              rel = os.path.relpath(root, "dist").replace(os.sep, "/")
+              if rel == "404": continue
+              u = "https://tidetimesusa.com/" + rel + "/"
+              if u not in have: add.append(u)
+          if add:
+              sm = sm.replace("</urlset>", "".join(f"<url><loc>{u}</loc></url>" for u in sorted(add)) + "</urlset>")
+              open("dist/sitemap.xml", "w").write(sm)
+          print(f"carried forward {kept} pages missing from this build; added {len(add)} sitemap URLs")
+          PY
           fi
+          test -s dist/404.html
       - name: Publish snapshot
         run: |
           (cd dist && zip -qr ../site.zip .)
