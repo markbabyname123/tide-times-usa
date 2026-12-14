@@ -35,6 +35,17 @@ jobs:
           n=$(find dist -type f | wc -l); echo "files: $n"
           test -s dist/index.html
           [ "$n" -ge 1000 ] && [ "$n" -le 19900 ]
+      - name: Refuse to publish if many pages disappeared (NOAA failures drop stations silently)
+        run: |
+          if gh release download current -p site.zip -O prev.zip 2>/dev/null; then
+            prev=$(unzip -Z1 prev.zip | grep -c 'index\.html$')
+            now=$(find dist -name index.html | wc -l)
+            echo "previous pages: $prev, new pages: $now"
+            if [ "$prev" -gt 0 ] && [ $((now * 100)) -lt $((prev * 90)) ]; then
+              echo "::error::New build has $now pages vs $prev previously; keeping the last published snapshot."
+              exit 1
+            fi
+          fi
       - name: Publish snapshot
         run: |
           (cd dist && zip -qr ../site.zip .)
