@@ -49,6 +49,14 @@ class Site:
 
     def finish(self):
         (OUT / "style.css").write_text(CSS)
+        # Top-level 404.html: Cloudflare Pages then returns a real 404 for unknown paths
+        # instead of serving the homepage with 200 (which Google reads as a duplicate of /).
+        (OUT / "404.html").write_text(
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>Page not found | {escape(SITE_NAME)}</title>'
+            f'<link rel="stylesheet" href="/style.css"></head><body><header><div class="in"><a href="/">{escape(SITE_NAME)}</a></div></header>'
+            f'<main><h1>Page not found</h1><p class=lede>That page does not exist. <a href="/">See tide tables by state</a>.</p></main>'
+            f'<footer><div class="in">{self.footer}</div></footer></body></html>', encoding="utf-8")
         (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
         for i in range(0, len(self.urls), 45000):
             name = "sitemap.xml" if i == 0 else f"sitemap{i//45000+1}.xml"
